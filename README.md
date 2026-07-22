@@ -120,7 +120,7 @@ The app is live [here](https://projectx.yashpratapsingh.com)
 
 ## 🧑‍💻 About Me
 
-Hi, I'm [Yash Pratap Singh](https://yashpratapsingh.com) – a Senior Full Stack Engineer with 5+ years of experience launching scalable apps for remote-first teams.
+Hi, I'm [Yash Pratap Singh](https://yashpratapsingh.com) – a Senior Full Stack Engineer with 7+ years of experience launching scalable apps for remote-first teams.
 
 - 🌍 Built for companies across Berlin, Brussels, and beyond
 - 💡 Specialized in React, Node, and product-led architecture
