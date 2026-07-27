@@ -23,7 +23,14 @@ export const useJoinWorkspace = () => {
         param,
       });
       if (!response.ok) {
-        throw new Error("Failed to join workspace");
+        const data = await response.json().catch(() => null);
+        throw new Error(
+          (data &&
+            "error" in data &&
+            typeof data.error === "string" &&
+            data.error) ||
+            "Failed to join workspace",
+        );
       }
       return await response.json();
     },
@@ -34,8 +41,8 @@ export const useJoinWorkspace = () => {
         queryKey: ["workspace", data.$id],
       });
     },
-    onError: () => {
-      toast.error("Failed to join workspace");
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
 

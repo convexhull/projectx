@@ -16,7 +16,14 @@ export const useCreateProject = () => {
     mutationFn: async ({ form }) => {
       const response = await client.api.projects["$post"]({ form });
       if (!response.ok) {
-        throw new Error("Failed to create project");
+        const data = await response.json().catch(() => null);
+        throw new Error(
+          (data &&
+            "error" in data &&
+            typeof data.error === "string" &&
+            data.error) ||
+            "Failed to create project",
+        );
       }
       return await response.json();
     },
@@ -24,8 +31,8 @@ export const useCreateProject = () => {
       toast.success("Project created");
       queryClient.invalidateQueries({ queryKey: ["projects"] });
     },
-    onError: () => {
-      toast.error("Failed to create project");
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
 

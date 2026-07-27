@@ -17,7 +17,14 @@ export function useRegister() {
     mutationFn: async ({ json }) => {
       const response = await client.api.auth.register["$post"]({ json });
       if (!response.ok) {
-        throw new Error("Failed to register");
+        const data = await response.json().catch(() => null);
+        throw new Error(
+          (data &&
+            "error" in data &&
+            typeof data.error === "string" &&
+            data.error) ||
+            "Failed to register",
+        );
       }
       return await response.json();
     },
@@ -26,8 +33,8 @@ export function useRegister() {
       router.refresh();
       queryClient.invalidateQueries({ queryKey: ["current"] });
     },
-    onError: () => {
-      toast.error("Failed to register");
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
   return mutation;

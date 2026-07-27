@@ -20,7 +20,14 @@ export const useDeleteMember = () => {
         param,
       });
       if (!response.ok) {
-        throw new Error("Failed to delete member");
+        const data = await response.json().catch(() => null);
+        throw new Error(
+          (data &&
+            "error" in data &&
+            typeof data.error === "string" &&
+            data.error) ||
+            "Failed to delete member",
+        );
       }
       return await response.json();
     },
@@ -28,8 +35,8 @@ export const useDeleteMember = () => {
       toast.success("Member deleted");
       queryClient.invalidateQueries({ queryKey: ["members"] });
     },
-    onError: () => {
-      toast.error("Failed to delete member");
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
 

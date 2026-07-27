@@ -13,7 +13,14 @@ export const useCreateTask = () => {
     mutationFn: async ({ json }) => {
       const response = await client.api.tasks["$post"]({ json });
       if (!response.ok) {
-        throw new Error("Failed to create task");
+        const data = await response.json().catch(() => null);
+        throw new Error(
+          (data &&
+            "error" in data &&
+            typeof data.error === "string" &&
+            data.error) ||
+            "Failed to create task",
+        );
       }
       return await response.json();
     },
@@ -23,8 +30,8 @@ export const useCreateTask = () => {
       queryClient.invalidateQueries({ queryKey: ["project-analytics"] });
       queryClient.invalidateQueries({ queryKey: ["workspace-analytics"] });
     },
-    onError: () => {
-      toast.error("Failed to create task");
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
 

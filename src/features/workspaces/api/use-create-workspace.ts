@@ -15,7 +15,14 @@ export const useCreateWorkspace = () => {
     mutationFn: async ({ form }) => {
       const response = await client.api.workspaces["$post"]({ form });
       if (!response.ok) {
-        throw new Error("Failed to create workspace");
+        const data = await response.json().catch(() => null);
+        throw new Error(
+          (data &&
+            "error" in data &&
+            typeof data.error === "string" &&
+            data.error) ||
+            "Failed to create workspace",
+        );
       }
       return await response.json();
     },
@@ -24,8 +31,8 @@ export const useCreateWorkspace = () => {
       toast.success("Workspace created");
       queryClient.invalidateQueries({ queryKey: ["workspaces"] });
     },
-    onError: () => {
-      toast.error("Failed to create workspace");
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
 

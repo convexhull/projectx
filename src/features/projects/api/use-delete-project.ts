@@ -20,7 +20,14 @@ export const useDeleteProject = () => {
         param,
       });
       if (!response.ok) {
-        throw new Error("Failed to delete project");
+        const data = await response.json().catch(() => null);
+        throw new Error(
+          (data &&
+            "error" in data &&
+            typeof data.error === "string" &&
+            data.error) ||
+            "Failed to delete project",
+        );
       }
       return await response.json();
     },
@@ -29,8 +36,8 @@ export const useDeleteProject = () => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
       queryClient.invalidateQueries({ queryKey: ["project", data.$id] });
     },
-    onError: () => {
-      toast.error("Failed to delete project");
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
 

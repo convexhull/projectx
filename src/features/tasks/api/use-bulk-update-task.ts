@@ -20,7 +20,14 @@ export const useBulkUpdateTask = () => {
         json,
       });
       if (!response.ok) {
-        throw new Error("Failed to update tasks");
+        const data = await response.json().catch(() => null);
+        throw new Error(
+          (data &&
+            "error" in data &&
+            typeof data.error === "string" &&
+            data.error) ||
+            "Failed to update tasks",
+        );
       }
       return await response.json();
     },
@@ -30,8 +37,8 @@ export const useBulkUpdateTask = () => {
       queryClient.invalidateQueries({ queryKey: ["project-analytics"] });
       queryClient.invalidateQueries({ queryKey: ["workspace-analytics"] });
     },
-    onError: () => {
-      toast.error("Failed to update tasks");
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
 

@@ -15,7 +15,14 @@ export const useLogin = () => {
     mutationFn: async ({ json }) => {
       const response = await client.api.auth.login["$post"]({ json });
       if (!response.ok) {
-        throw new Error("Failed to login");
+        const data = await response.json().catch(() => null);
+        throw new Error(
+          (data &&
+            "error" in data &&
+            typeof data.error === "string" &&
+            data.error) ||
+            "Failed to login",
+        );
       }
       return await response.json();
     },
@@ -24,8 +31,8 @@ export const useLogin = () => {
       router.refresh();
       queryClient.invalidateQueries({ queryKey: ["current"] });
     },
-    onError: () => {
-      toast.error("Failed to login");
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
 

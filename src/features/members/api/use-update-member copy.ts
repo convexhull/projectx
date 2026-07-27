@@ -21,7 +21,14 @@ export const useUpdateMember = () => {
         param,
       });
       if (!response.ok) {
-        throw new Error("Failed to update member");
+        const data = await response.json().catch(() => null);
+        throw new Error(
+          (data &&
+            "error" in data &&
+            typeof data.error === "string" &&
+            data.error) ||
+            "Failed to update member",
+        );
       }
       return await response.json();
     },
@@ -29,8 +36,8 @@ export const useUpdateMember = () => {
       toast.success("Member updated");
       queryClient.invalidateQueries({ queryKey: ["members"] });
     },
-    onError: () => {
-      toast.error("Failed to update member");
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
 

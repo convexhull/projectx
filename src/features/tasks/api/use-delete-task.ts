@@ -18,7 +18,14 @@ export const useDeleteTask = () => {
     mutationFn: async ({ param }) => {
       const response = await client.api.tasks[":taskId"].$delete({ param });
       if (!response.ok) {
-        throw new Error("Failed to delete task");
+        const data = await response.json().catch(() => null);
+        throw new Error(
+          (data &&
+            "error" in data &&
+            typeof data.error === "string" &&
+            data.error) ||
+            "Failed to delete task",
+        );
       }
       return await response.json();
     },
@@ -29,8 +36,8 @@ export const useDeleteTask = () => {
       queryClient.invalidateQueries({ queryKey: ["project-analytics"] });
       queryClient.invalidateQueries({ queryKey: ["workspace-analytics"] });
     },
-    onError: () => {
-      toast.error("Failed to delete task");
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
 

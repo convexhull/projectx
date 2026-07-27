@@ -14,7 +14,14 @@ export const useLogout = () => {
     mutationFn: async () => {
       const response = await client.api.auth.logout["$post"]();
       if (!response.ok) {
-        throw new Error("Failed to logout");
+        const data = await response.json().catch(() => null);
+        throw new Error(
+          (data &&
+            "error" in data &&
+            typeof data.error === "string" &&
+            data.error) ||
+            "Failed to logout",
+        );
       }
       return await response.json();
     },
@@ -24,8 +31,8 @@ export const useLogout = () => {
       // Important: Good to invalidate all queries for next user that logs in
       queryClient.invalidateQueries();
     },
-    onError: () => {
-      toast.error("Failed to logout");
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
 

@@ -20,7 +20,14 @@ export const useDeleteWorkspace = () => {
         param,
       });
       if (!response.ok) {
-        throw new Error("Failed to delete workspace");
+        const data = await response.json().catch(() => null);
+        throw new Error(
+          (data &&
+            "error" in data &&
+            typeof data.error === "string" &&
+            data.error) ||
+            "Failed to delete workspace",
+        );
       }
       return await response.json();
     },
@@ -29,8 +36,8 @@ export const useDeleteWorkspace = () => {
       queryClient.invalidateQueries({ queryKey: ["workspaces"] });
       queryClient.invalidateQueries({ queryKey: ["workspace", data.$id] });
     },
-    onError: () => {
-      toast.error("Failed to delete workspace");
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
 
